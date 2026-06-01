@@ -24,19 +24,11 @@ function initDateRangeSlider(options) {
  * @param {Function} callback Function to call when loaded
  */
 function loadJQueryUI(callback) {
-    // Load CSS
-    if (!document.getElementById('jquery-ui-css')) {
-        const cssLink = document.createElement('link');
-        cssLink.id = 'jquery-ui-css';
-        cssLink.rel = 'stylesheet';
-        cssLink.href = 'https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css';
-        document.head.appendChild(cssLink);
-    }
     
     // Load JS
     if (typeof jQuery.ui === 'undefined') {
         const script = document.createElement('script');
-        script.src = 'https://code.jquery.com/ui/1.13.2/jquery-ui.min.js';
+        script.src = 'https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.2/jquery-ui.min.js';
         script.onload = callback;
         document.head.appendChild(script);
     } else {

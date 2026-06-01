@@ -57,7 +57,7 @@ $currentEndYear = isset($query['date_end']) ? $query['date_end'] : $endYear;
     </div>
 </div>
 
-<?php $this->headLink()->appendStylesheet($this->assetUrl('css/date-range-slider.css', 'SearchFilterPlus')); ?>
+<?php // Date range filter styling is handled by the active theme. ?>
 <?php $this->headScript()->appendFile($this->assetUrl('js/date-range-slider.js', 'SearchFilterPlus')); ?>
 
 <script>
