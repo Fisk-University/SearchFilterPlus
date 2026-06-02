@@ -94,7 +94,7 @@ function updateDateDisplay(start, end) {
 function addKeyboardSupport() {
     const slider = document.getElementById('date-range-slider');
     const handles = slider.querySelectorAll('.ui-slider-handle');
-    
+
     // Add tabindex and ARIA attributes
     handles.forEach((handle, index) => {
         handle.setAttribute('tabindex', '0');
@@ -102,6 +102,8 @@ function addKeyboardSupport() {
         handle.setAttribute('aria-valuemin', jQuery("#date-range-slider").slider('option', 'min'));
         handle.setAttribute('aria-valuemax', jQuery("#date-range-slider").slider('option', 'max'));
         handle.setAttribute('aria-label', index === 0 ? 'Start year' : 'End year');
+        // Add classes to distinguish handles for styling
+        handle.classList.add(index === 0 ? 'handle-start' : 'handle-end');
         
         // Update ARIA value when slider changes
         jQuery("#date-range-slider").on('slide', function(event, ui) {
