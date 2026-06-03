@@ -316,9 +316,13 @@ error_log('Query params: ' . json_encode($query));
 error_log('Generated SQL: ' . $queryBuilder->getQuery()->getSQL());
 ```
 
+---
+
 ## License
 
-This module is published under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0).
+This module is published under the [Server Side Public License (SSPL-1.0)](https://www.mongodb.com/legal/licensing/server-side-public-license).
+
+---
 
 ## Credits
 
