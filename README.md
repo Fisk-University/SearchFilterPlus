@@ -324,11 +324,9 @@ This module is published under the [Server Side Public License (SSPL-1.0)](https
 
 ---
 
-## Credits
+Built with ❤️ by [LaTaevia Berry](https://github.com/LATAEVIA) for Fisk University and HBCUs nationwide
 
-Developed by the Fisk University Library team at [Fisk University](https://www.fisk.edu/academics/library/) as part of the Rosenwald Fund Collection project, funded by the [Mellon Foundation](https://mellon.org/).
-
-**Authors:** LaTaevia Berry, Saikiran Boppana
+---
 
 ## Support
 
