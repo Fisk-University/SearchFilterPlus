@@ -334,3 +334,4 @@ Developed by the Fisk University Library team at [Fisk University](https://www.f
 
 - **Issues & feature requests:** [GitHub Issues](https://github.com/Fisk-University/SearchFilterPlus/issues)
 - **Source code:** [GitHub Repository](https://github.com/Fisk-University/SearchFilterPlus)
+
