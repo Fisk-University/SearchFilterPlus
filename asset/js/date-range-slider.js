@@ -36,10 +36,21 @@ function loadJQueryUI(callback) {
     }
 }
 
+// Wait this long after the last arrow key before searching, so a keyboard
+// user can step through several years without the page reloading each time.
+var DATE_RANGE_KEY_DELAY = 1000;
+var DATE_RANGE_REFOCUS_KEY = 'searchFilterPlusRefocusHandle';
+
 /**
  * Set up the slider with jQuery UI
  */
 function setupSlider(minYear, maxYear, startYear, endYear, autoSubmit) {
+    var submitTimer = null;
+
+    function submitForm() {
+        jQuery("#date-range-form").submit();
+    }
+
     jQuery("#date-range-slider").slider({
         range: true,
         min: minYear,
@@ -47,34 +58,52 @@ function setupSlider(minYear, maxYear, startYear, endYear, autoSubmit) {
         values: [startYear, endYear],
         slide: function(event, ui) {
             updateDateDisplay(ui.values[0], ui.values[1]);
+            updateAria(ui.values);
         },
         change: function(event, ui) {
-            if (autoSubmit && !event.originalEvent) {
-                return; // Don't auto-submit when programmatically setting values
+            if (!event.originalEvent) {
+                return; // Set by code, not by the visitor
             }
-            
+
             updateDateDisplay(ui.values[0], ui.values[1]);
-            
-            if (autoSubmit && event.originalEvent) {
-                // Only auto-submit if the change was from a user interaction
-                jQuery("#date-range-form").submit();
+            updateAria(ui.values);
+
+            if (!autoSubmit) {
+                return;
+            }
+
+            if (/^key/.test(event.originalEvent.type)) {
+                // Keyboard: wait for a pause, then search and put focus
+                // back on the same handle after the page reloads.
+                clearTimeout(submitTimer);
+                var index = jQuery(ui.handle).index('#date-range-slider .ui-slider-handle');
+                submitTimer = setTimeout(function() {
+                    try {
+                        sessionStorage.setItem(DATE_RANGE_REFOCUS_KEY, String(index));
+                    } catch (e) {}
+                    submitForm();
+                }, DATE_RANGE_KEY_DELAY);
+            } else {
+                // Mouse or touch: search when the handle is let go, as before.
+                submitForm();
             }
         }
     });
-    
+
     // Initialize display
     updateDateDisplay(startYear, endYear);
-    
+
     // Handle reset button
     jQuery(".reset-date-range").on('click', function() {
         jQuery("#date-range-slider").slider('values', [minYear, maxYear]);
         updateDateDisplay(minYear, maxYear);
-        
+        updateAria([minYear, maxYear]);
+
         if (autoSubmit) {
-            jQuery("#date-range-form").submit();
+            submitForm();
         }
     });
-    
+
     // Add keyboard accessibility
     addKeyboardSupport();
 }
@@ -88,68 +117,50 @@ function updateDateDisplay(start, end) {
     jQuery("#date-start").val(start);
     jQuery("#date-end").val(end);
 }
+
 /**
- * Add keyboard accessibility to the slider
+ * Tell screen readers the current year on each handle
+ */
+function updateAria(values) {
+    jQuery("#date-range-slider .ui-slider-handle").each(function(index) {
+        this.setAttribute('aria-valuenow', values[index]);
+        this.setAttribute('aria-valuetext', String(values[index]));
+    });
+}
+
+/**
+ * Add keyboard accessibility to the slider.
+ *
+ * jQuery UI already moves the handles with the arrow keys, Home, End,
+ * Page Up and Page Down, so this only adds the screen reader attributes.
  */
 function addKeyboardSupport() {
-    const slider = document.getElementById('date-range-slider');
-    const handles = slider.querySelectorAll('.ui-slider-handle');
+    var slider = jQuery("#date-range-slider");
+    var handles = slider.find('.ui-slider-handle');
 
-    // Add tabindex and ARIA attributes
-    handles.forEach((handle, index) => {
-        handle.setAttribute('tabindex', '0');
-        handle.setAttribute('role', 'slider');
-        handle.setAttribute('aria-valuemin', jQuery("#date-range-slider").slider('option', 'min'));
-        handle.setAttribute('aria-valuemax', jQuery("#date-range-slider").slider('option', 'max'));
-        handle.setAttribute('aria-label', index === 0 ? 'Start year' : 'End year');
+    handles.each(function(index) {
+        this.setAttribute('tabindex', '0');
+        this.setAttribute('role', 'slider');
+        this.setAttribute('aria-valuemin', slider.slider('option', 'min'));
+        this.setAttribute('aria-valuemax', slider.slider('option', 'max'));
+        this.setAttribute('aria-label', index === 0 ? 'Start year' : 'End year');
         // Add classes to distinguish handles for styling
-        handle.classList.add(index === 0 ? 'handle-start' : 'handle-end');
-        
-        // Update ARIA value when slider changes
-        jQuery("#date-range-slider").on('slide', function(event, ui) {
-            handle.setAttribute('aria-valuenow', ui.values[index]);
-        });
-        
-        // Handle keyboard events
-        handle.addEventListener('keydown', function(e) {
-            const values = jQuery("#date-range-slider").slider('values');
-            let newValue = values[index];
-            
-            switch(e.key) {
-                case 'ArrowLeft':
-                case 'ArrowDown':
-                    newValue = Math.max(newValue - 1, index === 0 ? 
-                        jQuery("#date-range-slider").slider('option', 'min') : 
-                        values[0]);
-                    e.preventDefault();
-                    break;
-                case 'ArrowRight':
-                case 'ArrowUp':
-                    newValue = Math.min(newValue + 1, index === 1 ? 
-                        jQuery("#date-range-slider").slider('option', 'max') : 
-                        values[1]);
-                    e.preventDefault();
-                    break;
-                case 'Home':
-                    newValue = index === 0 ? 
-                        jQuery("#date-range-slider").slider('option', 'min') : 
-                        values[0];
-                    e.preventDefault();
-                    break;
-                case 'End':
-                    newValue = index === 1 ? 
-                        jQuery("#date-range-slider").slider('option', 'max') : 
-                        values[1];
-                    e.preventDefault();
-                    break;
-                default:
-                    return;
-            }
-            
-            // Update slider values
-            values[index] = newValue;
-            jQuery("#date-range-slider").slider('values', values);
-            updateDateDisplay(values[0], values[1]);
-        });
+        this.classList.add(index === 0 ? 'handle-start' : 'handle-end');
     });
+
+    updateAria(slider.slider('values'));
+
+    // After a keyboard search, put focus back on the handle that was moved,
+    // if it is on screen (on phones the filter panel may be closed).
+    var refocus = null;
+    try {
+        refocus = sessionStorage.getItem(DATE_RANGE_REFOCUS_KEY);
+        sessionStorage.removeItem(DATE_RANGE_REFOCUS_KEY);
+    } catch (e) {}
+    if (refocus !== null) {
+        var handle = handles.get(parseInt(refocus, 10));
+        if (handle && handle.offsetParent !== null) {
+            handle.focus();
+        }
+    }
 }

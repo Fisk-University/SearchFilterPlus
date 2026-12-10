@@ -58,7 +58,17 @@ $currentEndYear = isset($query['date_end']) ? $query['date_end'] : $endYear;
 </div>
 
 <?php // Date range filter styling is handled by the active theme. ?>
-<?php $this->headScript()->appendFile($this->assetUrl('js/date-range-slider.js', 'SearchFilterPlus')); ?>
+<?php
+// The asset URL carries the module version (?v=), which doesn't change on every
+// deploy. Add the script's last-modified time so browsers fetch the new copy
+// after each deploy instead of keeping an old one from their cache.
+$sliderScriptUrl = $this->assetUrl('js/date-range-slider.js', 'SearchFilterPlus');
+$sliderScriptTime = @filemtime(dirname(__DIR__, 3) . '/asset/js/date-range-slider.js');
+if ($sliderScriptTime) {
+    $sliderScriptUrl .= (strpos($sliderScriptUrl, '?') === false ? '?' : '&') . 't=' . $sliderScriptTime;
+}
+$this->headScript()->appendFile($sliderScriptUrl);
+?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
