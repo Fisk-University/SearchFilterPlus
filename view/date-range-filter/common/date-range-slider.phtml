@@ -1,10 +1,18 @@
 <?php
 $translate = $this->plugin('translate');
 
+// Slider range: the years on the module's Configure page (Admin > Modules > Search Filter Plus).
+// A theme can still pass minYear, maxYear, startYear or endYear to override them.
+$minYear = isset($minYear) ? (int) $minYear : (int) $this->setting('daterange_filter_min_year', 1910);
+$maxYear = isset($maxYear) ? (int) $maxYear : (int) $this->setting('daterange_filter_max_year', 1950);
+$startYear = isset($startYear) ? (int) $startYear : $minYear;
+$endYear = isset($endYear) ? (int) $endYear : $maxYear;
+
 // Get current values from URL if they exist, otherwise use defaults
 $query = $this->params()->fromQuery();
-$currentStartYear = isset($query['date_start']) ? $query['date_start'] : $startYear;
-$currentEndYear = isset($query['date_end']) ? $query['date_end'] : $endYear;
+// Whole numbers only: these are printed into the page.
+$currentStartYear = isset($query['date_start']) ? (int) $query['date_start'] : $startYear;
+$currentEndYear = isset($query['date_end']) ? (int) $query['date_end'] : $endYear;
 ?>
 <div class="date-range-filter">
     <h2 class="filters-heading"><?php echo $translate('Filters'); ?></h2>
