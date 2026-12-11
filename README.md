@@ -35,12 +35,11 @@ Items with no date, or a date written another way (such as "circa 1925" or "Marc
 
 ## Step 1: Put the module on your server
 
-1. On this page on GitHub, click the green **Code** button, then **Download ZIP**.
-2. Unzip the file. You'll get a folder named `SearchFilterPlus-main`.
-3. **Rename the folder to `SearchFilterPlus`** (exactly, with no `-main` on the end). Omeka S won't recognize it under any other name.
-4. Copy the folder into the `modules` folder of your Omeka S installation, next to any other modules you have.
+1. Go to the [Releases page](https://github.com/Fisk-University/SearchFilterPlus/releases). Under the newest release, open **Assets** and download the `.zip` file. (Not "Source code"; that one has a folder name Omeka S won't recognize.)
+2. Unzip the file. You'll get a folder named `SearchFilterPlus`. Leave the name exactly as it is.
+3. Copy the folder into the `modules` folder of your Omeka S installation, next to any other modules you have.
 
-If someone else manages your server, send them the renamed folder and this sentence: *"Please copy this folder into our Omeka S `modules` folder and make sure the web server can read it."*
+If someone else manages your server, send them the folder and this sentence: *"Please copy this folder into our Omeka S `modules` folder and make sure the web server can read it."*
 
 ## Step 2: Turn it on
 
@@ -55,13 +54,13 @@ On the **Modules** page, click **Configure** next to Search Filter Plus.
 | Setting | What to choose |
 |---------|----------------|
 | **Date Property** | The field your items keep their dates in. For most sites this is **Dublin Core: Date** (`dcterms:date`), which is the default. |
-| **Minimum Year** and **Maximum Year** | The earliest and latest years in your collection. Use the same years you enter in Step 4. |
+| **Minimum Year** and **Maximum Year** | The earliest and latest years in your collection. These are the two ends of the date slider. |
 
 Click **Submit** to save.
 
 ## Step 4: Show the filters on your site
 
-Modules can't add things to your theme's pages by themselves, so this step copies a short block of text into one theme file. You don't need to understand the code; you only change the years.
+Modules can't add things to your theme's pages by themselves, so this step copies a short block of text into one theme file. You don't need to understand it or change it.
 
 **1. Find the file.** You need this file inside your theme's folder:
 
@@ -76,21 +75,14 @@ If your theme doesn't have it, copy Omeka's own version into your theme first. I
 ```php
 <div class="search-filters-sidebar">
     <?php
-    $firstYear = 1910;  // your collection's earliest year
-    $lastYear  = 1950;  // your collection's latest year
-    echo $this->partial('date-range-filter/common/date-range-slider.phtml', [
-        'minYear' => $firstYear, 'maxYear' => $lastYear,
-        'startYear' => $firstYear, 'endYear' => $lastYear,
-    ]);
+    echo $this->partial('date-range-filter/common/date-range-slider.phtml');
     echo $this->partial('file-type-filter/common/file-type-filter.phtml');
     echo $this->partial('collection-filter/common/collection-filter.phtml');
     ?>
 </div>
 ```
 
-**3. Change the two years.** Replace `1910` and `1950` with your collection's earliest and latest years, the same ones you chose in Step 3.
-
-**4. Save, then open your site's browse page.** The filters appear above the list of items.
+**3. Save, then open your site's browse page.** The filters appear above the list of items.
 
 To leave a filter out, delete its `echo` line. Each filter works on its own.
 
@@ -105,7 +97,7 @@ Check that Search Filter Plus says **Active** on the Modules page, and that you 
 The folder name is usually the cause. It must be exactly `SearchFilterPlus`, directly inside `modules`, not `SearchFilterPlus-main` and not a folder inside another folder.
 
 **The slider shows the wrong years.**
-The slider takes its years from the two lines at the top of the block you pasted in Step 4. Change them there.
+Change **Minimum Year** and **Maximum Year** on the module's Configure page (Step 3).
 
 **The date slider finds nothing, or misses items.**
 Open a few items and look at their dates. They need to be in the `1925` or `1917/1938` form, and in the field chosen under Date Property.

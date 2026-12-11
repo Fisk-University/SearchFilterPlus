@@ -39,17 +39,17 @@ The module's **Configure** page saves three settings:
 
 | Setting | Key | Default | Used by |
 |---------|-----|---------|---------|
-| Minimum Year | `daterange_filter_min_year` | 1910 | Saved only. The slider does not read it yet. |
-| Maximum Year | `daterange_filter_max_year` | 1950 | Saved only. The slider does not read it yet. |
+| Minimum Year | `daterange_filter_min_year` | 1910 | The slider's lowest year |
+| Maximum Year | `daterange_filter_max_year` | 1950 | The slider's highest year |
 | Date Property | `daterange_filter_property` | `dcterms:date` | The date filter's search |
 
-The slider's range comes from the variables the theme passes to the partial (`minYear`, `maxYear`, `startYear`, `endYear`). If the theme passes none, the script falls back to 1910 to 1950.
+The slider reads Minimum Year and Maximum Year from these settings. A theme can override them by passing `minYear`, `maxYear`, `startYear` or `endYear` to the partial. `startYear` and `endYear` set where the handles start, and default to the minimum and maximum. Years from the web address are converted to whole numbers before they are printed.
 
 ## Theme partials
 
 | Partial | Variables |
 |---------|-----------|
-| `date-range-filter/common/date-range-slider.phtml` | `minYear`, `maxYear`, `startYear`, `endYear` (all required) |
+| `date-range-filter/common/date-range-slider.phtml` | Optional: `minYear`, `maxYear`, `startYear`, `endYear` (override the settings) |
 | `file-type-filter/common/file-type-filter.phtml` | None |
 | `collection-filter/common/collection-filter.phtml` | None |
 | `date-range-filter/common/active-filters.phtml` | `dateStart`, `dateEnd` |

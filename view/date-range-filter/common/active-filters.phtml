@@ -8,7 +8,7 @@ $queryParams = $this->params()->fromQuery();
     <h4><?php echo $translate('Active Filters'); ?></h4>
     <ul class="active-filters">
         <li class="active-filter">
-            <?php echo $translate('Date Range'); ?>: <?php echo $dateStart; ?> - <?php echo $dateEnd; ?>
+            <?php echo $translate('Date Range'); ?>: <?php echo (int) $dateStart; ?> - <?php echo (int) $dateEnd; ?>
             <?php
             // Create URL without date range parameters
             $newParams = $queryParams;
@@ -19,7 +19,7 @@ $queryParams = $this->params()->fromQuery();
                 $resetUrl = $url;
             }
             ?>
-            <a href="<?php echo $resetUrl; ?>" class="remove-filter" aria-label="<?php echo $translate('Remove date range filter'); ?>">×</a>
+            <a href="<?php echo $this->escapeHtml($resetUrl); ?>" class="remove-filter" aria-label="<?php echo $translate('Remove date range filter'); ?>">×</a>
         </li>
     </ul>
 </div>
