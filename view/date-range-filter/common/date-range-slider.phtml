@@ -7,8 +7,8 @@ $currentStartYear = isset($query['date_start']) ? $query['date_start'] : $startY
 $currentEndYear = isset($query['date_end']) ? $query['date_end'] : $endYear;
 ?>
 <div class="date-range-filter">
-    <h3><?php echo $translate('Filters'); ?></h4>
-    <h4><?php echo $translate('Date Range'); ?></h4>
+    <h2 class="filters-heading"><?php echo $translate('Filters'); ?></h2>
+    <h3 class="filter-heading"><?php echo $translate('Date Range'); ?></h3>
     <p class="filter-instructions"><?php echo $translate('Change the slider to your preferred date range.'); ?></p>
     <div id="date-range-slider"></div>
     <div class="date-range-inputs">
